@@ -2,6 +2,7 @@ import sharp from 'sharp';
 import multer from 'multer';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
 const UPLOADS_DIR = './uploads';
 
@@ -13,24 +14,25 @@ const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, UPLOADS_DIR),
     filename: (req, file, cb) => {
         const ext = path.extname(file.originalname);
-        cb(null`aluno_${req.params.id}_${Date.now()}${ext}`);
+        cb(`null, aluno_${req.params.id} ${Date.now()} ${ext}`);
     },
 });
 
 export const upload = multer({ storage });
 
-export async function processFoto(filePath) {
+export async function processarfoto(filePath) {
     const processado = await sharp(fs.readFileSync(filePath))
-        .resize({ width: 800, withoutEnlargment: true })
+        .resize({ width: 800, withoutEnlargement: true })
         .jpeg({ quality: 80 })
         .toBuffer();
 
     fs.writeFileSync(filePath, processado);
+
     return filePath.replace(/\\/g, '/');
 }
 
 export function removerFoto(filePath) {
-    if (fs.existsSync(filePath)) {
+    if (fs.existsSync(fileURLToPath)) {
         fs.unlinkSync(filePath);
     }
 }
